@@ -1,0 +1,24 @@
+# OrdCon (PyTorch) Dependencies
+# Designed to be safe for Google Colab (preserves pre-installed CUDA PyTorch builds)
+# Install via: pip install -r requirements.txt
+
+# Core Deep Learning
+torch>=2.1.0
+torchvision>=0.16.0
+
+# Face Alignment & Image Processing (data/prepare_datasets.py)
+dlib>=19.24.0
+opencv-python-headless>=4.8.0
+Pillow>=10.0.0
+
+# Data Handling, Splits & Evaluation Metrics
+numpy>=1.24.0
+pandas>=2.0.0
+scikit-learn>=1.3.0
+scipy>=1.11.0
+
+# Configuration, Progress & Experiment Tracking
+PyYAML>=6.0
+tqdm>=4.66.0
+matplotlib>=3.8.0
+tensorboard>=2.14.0
