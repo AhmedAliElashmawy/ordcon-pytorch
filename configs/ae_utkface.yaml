@@ -46,6 +46,7 @@ finetune:
   normalize_features: true
   grad_clip: 5.0
   lr: 0.01
+  head_lr: 0.5
   min_lr: 1.0e-5
   momentum: 0.9
   weight_decay: 1.0e-4

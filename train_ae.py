@@ -75,7 +75,7 @@ def resolve_resume_path(
     drive_ckpt_dir: Optional[Path],
     filename: str,
 ) -> Optional[Path]:
-    if not resume_arg:
+    if not resume_arg or str(resume_arg).lower() == "none":
         return None
     if resume_arg != "auto":
         p = Path(resume_arg)
@@ -450,9 +450,18 @@ def run_finetune(
 
     # Paper Eq. (18): L1 regression loss with SGD (Section IV.B.3)
     criterion = nn.L1Loss()
-    trainable_params = [p for p in model.parameters() if p.requires_grad]
+    head_lr = float(ft_cfg.get("head_lr", ft_cfg["lr"]))
+    encoder_params = [p for p in model.encoder.parameters() if p.requires_grad]
+    head_params = [p for p in model.regressor.parameters() if p.requires_grad]
+    param_groups = []
+    if encoder_params:
+        param_groups.append({"params": encoder_params, "lr": ft_cfg["lr"]})
+    if head_params:
+        param_groups.append({"params": head_params, "lr": head_lr})
+    trainable_params = encoder_params + head_params
+
     optimizer = torch.optim.SGD(
-        trainable_params,
+        param_groups,
         lr=ft_cfg["lr"],
         momentum=ft_cfg["momentum"],
         weight_decay=ft_cfg["weight_decay"],
