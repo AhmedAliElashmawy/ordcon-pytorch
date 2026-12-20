@@ -1,0 +1,43 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter / Colab checkpoints
+.ipynb_checkpoints/
+
+# Local runs, staging work & model checkpoints
+runs/
+work/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.dat
+*.dat.bz2
+
+# Datasets & archives (never commit raw/packed datasets)
+*.tar
+*.tar.gz
+*.zip
+data/raw/
+data/processed/
+
+# Credentials & secrets (never commit API keys)
+kaggle.json
+.env
+.env.*
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

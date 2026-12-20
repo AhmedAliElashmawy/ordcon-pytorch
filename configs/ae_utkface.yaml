@@ -1,0 +1,54 @@
+# Phase 2 OrdCon-AE Training Config — UTKFace (Homogeneous + Cross-Dataset -> FG-NET)
+# Paper-faithful: scratch ResNet-50, 128x128, 400 epochs LARS, lambda=0.8, SGD L1 finetune (BS=512)
+experiment_name: ae_utkface_resnet50
+seed: 42
+amp: auto                # Selects bf16 on A100, fp16 on T4, fp32 on CPU
+
+data:
+  train_dir: /content/data/utkface
+  cross_eval_dir: /content/data/fgnet
+  img_size: 128
+  only_aligned: false
+  subset_size: null
+  num_workers: 4
+  crop_scale: [0.5, 1.0]
+  color_jitter: [0.4, 0.4, 0.4, 0.1]
+  jitter_prob: 0.8
+
+model:
+  feat_dim: 2048
+
+loss:
+  tau: 0.1
+  lambda_proxy: 0.8      # Paper Section IV.B.3
+  proxy_mode: soft       # 'soft' (Eq. 14) or 'hard' (Eq. 13) for ablation
+  include_pos_in_denom: true
+
+pretrain:
+  epochs: 400            # Paper Section IV.B.3
+  batch_size: 512        # 1,024 contrastive views with two_crop=true (set 2048 for exact 4,096 views)
+  two_crop: true
+  use_grad_cache: true   # Enables exact full-batch contrastive matrices inside single-A100 VRAM
+  chunk_size: 512
+  lr: 0.6                # SimCLR LARS scaling: ~0.3 * (effective_views / 512)
+  min_lr: 1.0e-5
+  warmup_epochs: 20
+  momentum: 0.9
+  weight_decay: 1.0e-4
+  trust_coeff: 0.001
+  eval_every: 10
+  save_every: 20
+
+finetune:
+  epochs: 100
+  batch_size: 512        # Paper Section IV.B.3
+  freeze_encoder: false
+  lr: 0.01
+  min_lr: 1.0e-5
+  momentum: 0.9
+  weight_decay: 1.0e-4
+  eval_every: 1
+
+output:
+  local_dir: /content/runs/ae_utkface_resnet50
+  drive_ckpt_dir: /content/drive/MyDrive/ordcon_checkpoints/ae_utkface_resnet50
