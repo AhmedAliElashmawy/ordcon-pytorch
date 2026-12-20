@@ -30,7 +30,7 @@ pretrain:
   two_crop: true
   use_grad_cache: true   # Enables exact full-batch contrastive matrices inside single-A100 VRAM
   chunk_size: 512
-  lr: 0.6                # SimCLR LARS scaling: ~0.3 * (effective_views / 512)
+  lr: 1.2                # SimCLR LARS scaling: 0.3 * (1024 / 256)
   min_lr: 1.0e-5
   warmup_epochs: 20
   momentum: 0.9
@@ -43,6 +43,8 @@ finetune:
   epochs: 100
   batch_size: 512        # Paper Section IV.B.3
   freeze_encoder: false
+  normalize_features: true
+  grad_clip: 5.0
   lr: 0.01
   min_lr: 1.0e-5
   momentum: 0.9

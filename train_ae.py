@@ -57,7 +57,9 @@ def resolve_amp(amp_mode: str, device: torch.device):
     if device.type != "cuda" or amp_mode == "none":
         return None, None
     if amp_mode == "auto":
-        if torch.cuda.is_bf16_supported():
+        # Use native BF16 only on Ampere+ (A100/H100, sm >= 8.0); use fast FP16 on T4 (sm 7.5)
+        major, _ = torch.cuda.get_device_capability(device)
+        if major >= 8 and torch.cuda.is_bf16_supported():
             return torch.bfloat16, None
         return torch.float16, torch.amp.GradScaler("cuda")
     if amp_mode == "bf16":
@@ -438,9 +440,12 @@ def run_finetune(
             "[Finetune] Warning: no pretrained checkpoint provided; training from scratch."
         )
 
+    mean_train_age = float(np.mean(train_ds.ages))
     model = OrdConAgeEstimator(
         encoder=encoder,
         freeze_encoder=ft_cfg.get("freeze_encoder", False),
+        normalize_features=ft_cfg.get("normalize_features", True),
+        init_bias=mean_train_age,
     ).to(device)
 
     # Paper Eq. (18): L1 regression loss with SGD (Section IV.B.3)
@@ -498,12 +503,18 @@ def run_finetune(
                 preds = model(imgs)
                 loss = criterion(preds.float(), ages)
 
+            grad_clip = ft_cfg.get("grad_clip", 5.0)
             if scaler is not None:
                 scaler.scale(loss).backward()
+                if grad_clip and grad_clip > 0:
+                    scaler.unscale_(optimizer)
+                    torch.nn.utils.clip_grad_norm_(trainable_params, grad_clip)
                 scaler.step(optimizer)
                 scaler.update()
             else:
                 loss.backward()
+                if grad_clip and grad_clip > 0:
+                    torch.nn.utils.clip_grad_norm_(trainable_params, grad_clip)
                 optimizer.step()
 
             bs = imgs.shape[0]

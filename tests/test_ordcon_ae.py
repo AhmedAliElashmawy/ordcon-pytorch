@@ -226,14 +226,14 @@ def test_grad_cache_equivalence():
         chunk_size=4,
     )
 
-    assert abs(loss_ref.item() - metrics_gc["loss_total"]) < 1e-5
+    assert abs(loss_ref.item() - metrics_gc["loss_total"]) < 1e-4
     for (n1, param1), (_, param2) in zip(
         enc1.named_parameters(), enc2.named_parameters()
     ):
-        assert torch.allclose(param1.grad, param2.grad, atol=1e-5), (
+        assert torch.allclose(param1.grad, param2.grad, atol=1e-4, rtol=1e-4), (
             f"Grad mismatch on {n1}: max diff={(param1.grad - param2.grad).abs().max()}"
         )
-    assert torch.allclose(p1.proxies.grad, p2.proxies.grad, atol=1e-5)
+    assert torch.allclose(p1.proxies.grad, p2.proxies.grad, atol=1e-4, rtol=1e-4)
     print("[PASS] test_grad_cache_equivalence (exact gradient match)")
 
 

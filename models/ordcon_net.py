@@ -8,6 +8,7 @@ OrdCon Backbone & Projection Heads:
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from torchvision import models as tv_models
 
 from .grl import GradientReversalLayer
@@ -67,11 +68,17 @@ class OrdConAgeEstimator(nn.Module):
         self,
         encoder: OrdConEncoder,
         freeze_encoder: bool = False,
+        normalize_features: bool = True,
+        init_bias: float | None = None,
     ):
         super().__init__()
         self.encoder = encoder
         self.freeze_encoder = freeze_encoder
+        self.normalize_features = normalize_features
         self.regressor = nn.Linear(encoder.feat_dim, 1)
+
+        if init_bias is not None:
+            nn.init.constant_(self.regressor.bias, float(init_bias))
 
         if freeze_encoder:
             for p in self.encoder.parameters():
@@ -94,6 +101,8 @@ class OrdConAgeEstimator(nn.Module):
             out = self.encoder(x)
 
         z_age = out[0] if isinstance(out, tuple) else out
+        if self.normalize_features:
+            z_age = F.normalize(z_age, dim=-1, eps=1e-8)
         pred_age = self.regressor(z_age).squeeze(-1)
 
         if return_features:

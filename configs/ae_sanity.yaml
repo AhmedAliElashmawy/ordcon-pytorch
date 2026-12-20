@@ -42,6 +42,8 @@ finetune:
   epochs: 15
   batch_size: 64
   freeze_encoder: false
+  normalize_features: true
+  grad_clip: 5.0
   lr: 0.01
   min_lr: 1.0e-5
   momentum: 0.9
