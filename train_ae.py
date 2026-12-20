@@ -681,6 +681,9 @@ def parse_args():
         "--chunk_size", type=int, default=None, help="Override pretrain.chunk_size."
     )
     parser.add_argument(
+        "--num_workers", type=int, default=None, help="Override data.num_workers."
+    )
+    parser.add_argument(
         "--subset_size", type=int, default=None, help="Override data.subset_size."
     )
     return parser.parse_args()
@@ -703,6 +706,8 @@ def main():
         cfg["data"]["subset_size"] = args.subset_size
     if args.chunk_size is not None:
         cfg["pretrain"]["chunk_size"] = args.chunk_size
+    if args.num_workers is not None:
+        cfg["data"]["num_workers"] = args.num_workers
     if args.epochs is not None:
         if args.stage == "finetune":
             cfg["finetune"]["epochs"] = args.epochs
@@ -716,6 +721,9 @@ def main():
 
     set_seed(int(cfg.get("seed", 42)))
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if device.type == "cuda":
+        torch.backends.cudnn.benchmark = True
+        torch.set_float32_matmul_precision("high")
     print(
         f"Using device: {device}"
         + (f" ({torch.cuda.get_device_name(0)})" if device.type == "cuda" else "")

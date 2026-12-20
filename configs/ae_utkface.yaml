@@ -10,7 +10,7 @@ data:
   img_size: 128
   only_aligned: false
   subset_size: null
-  num_workers: 4
+  num_workers: 8
   crop_scale: [0.5, 1.0]
   color_jitter: [0.4, 0.4, 0.4, 0.1]
   jitter_prob: 0.8
@@ -28,8 +28,8 @@ pretrain:
   epochs: 400            # Paper Section IV.B.3
   batch_size: 512        # 1,024 contrastive views with two_crop=true (set 2048 for exact 4,096 views)
   two_crop: true
-  use_grad_cache: true   # Enables exact full-batch contrastive matrices inside single-A100 VRAM
-  chunk_size: 512
+  use_grad_cache: true   # Auto-engages only when effective_views > chunk_size
+  chunk_size: 1024       # 1,024 128x128 BF16 views fit directly on L4 (24GB) & A100
   lr: 1.2                # SimCLR LARS scaling: 0.3 * (1024 / 256)
   min_lr: 1.0e-5
   warmup_epochs: 20
