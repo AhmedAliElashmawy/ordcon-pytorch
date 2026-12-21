@@ -686,6 +686,20 @@ def parse_args():
     parser.add_argument(
         "--subset_size", type=int, default=None, help="Override data.subset_size."
     )
+    parser.add_argument(
+        "--freeze_encoder",
+        action="store_true",
+        help="Freeze pretrained encoder during Stage-2 fine-tuning (linear probe).",
+    )
+    parser.add_argument(
+        "--lr", type=float, default=None, help="Override lr for active stage."
+    )
+    parser.add_argument(
+        "--head_lr",
+        type=float,
+        default=None,
+        help="Override finetune.head_lr for Stage-2 regression head.",
+    )
     return parser.parse_args()
 
 
@@ -718,6 +732,15 @@ def main():
             cfg["finetune"]["batch_size"] = args.batch_size
         else:
             cfg["pretrain"]["batch_size"] = args.batch_size
+    if args.freeze_encoder:
+        cfg["finetune"]["freeze_encoder"] = True
+    if args.lr is not None:
+        if args.stage == "finetune":
+            cfg["finetune"]["lr"] = args.lr
+        else:
+            cfg["pretrain"]["lr"] = args.lr
+    if args.head_lr is not None:
+        cfg["finetune"]["head_lr"] = args.head_lr
 
     set_seed(int(cfg.get("seed", 42)))
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -726,7 +749,7 @@ def main():
         torch.set_float32_matmul_precision("high")
     print(
         f"Using device: {device}"
-        + (f" ({torch.cuda.get_device_name(0)})" if device.type == "cuda" else "")
+        + (f" ({torch.cuda.get_device_name(0)})" if revice.type == "cuda" else "")
     )
 
     pretrained_path = Path(args.pretrained_ckpt) if args.pretrained_ckpt else None
