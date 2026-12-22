@@ -749,7 +749,7 @@ def main():
         torch.set_float32_matmul_precision("high")
     print(
         f"Using device: {device}"
-        + (f" ({torch.cuda.get_device_name(0)})" if revice.type == "cuda" else "")
+        + (f" ({torch.cuda.get_device_name(0)})" if device.type == "cuda" else "")
     )
 
     pretrained_path = Path(args.pretrained_ckpt) if args.pretrained_ckpt else None
