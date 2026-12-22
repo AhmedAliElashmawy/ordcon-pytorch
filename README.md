@@ -50,10 +50,9 @@ Using Order-Enhanced Contrastive Learning"_ (Wang et al., CC BY 4.0).
      to ~200 MB), verified against a brute-force reference in both forward and
      backward passes.
   2. **Eq. (8) Regressive Reference Index Fix:** Uses $v_b^{(i,j)} = v(c_{y_i},
-     c_{y_j})$ matching the $(i, j)$ direction of $v_d^{(i,j)} =
-     \operatorname{norm}(z_i - z_j)$, with directional denominator masking ($y_i
-     < y_k$ / $y_i > y_k$) and NaN-free boundary handling at $y_{\min}$ and
-     $y_{\max}$.
+     c_{y_j})$ matching the $(i, j)$ direction of $v_d^{(i,j)} = norm(z_i -
+     z_j)$, with directional denominator masking ($y_i < y_k$ / $y_i > y_k$) and
+     NaN-free boundary handling at $y_{\min}$ and $y_{\max}$.
   3. **Soft Proxy Log-Form (`losses/soft_proxy_loss.py`):** Wraps
      $\mathcal{L}_{spm}$ inside numerically stable `log` / `logsumexp` with
      age-difference weights $w(y_i, z) = \sigma(|y_i - z| / \max_{z'} |y_i -
