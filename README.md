@@ -108,9 +108,26 @@ visually explaining why `Ep60 Best-Div Finetune` generalizes best.
 
 ![OrdCon UTKFace Training Curves](assets/ae_utkface_training_curves.png)
 
-#### Cross-Dataset Generalization Manifold (`UTKFace → Unseen FG-NET`, Paper Fig. 5 Style)
+#### Cross-Dataset Generalization Manifold & Trajectory Hypothesis Verification (`UTKFace → Unseen FG-NET`, Paper Fig. 5 Style)
 
-![OrdCon FG-NET Cross-Dataset UMAP](assets/fig5_fgnet_cross_umap_trajectories.png)
+To verify that peak-`Div` checkpoint selection (Epoch 60) genuinely improves individual aging-trajectory order on unseen faces—not just aggregate MAE—we measured per-subject monotonicity across all 82 unseen FG-NET subjects (projection onto the global youngest→eldest axis $v_{\text{overall}}$):
+
+| Checkpoint | FG-NET Cross `Div` ↑ | Mean Subject Spearman $\rho$ ↑ | Within-Subject Forward Pairs ↑ | `fgnet_048` (0→54y) $\rho$ | `fgnet_062` (3→54y) $\rho$ |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Epoch 400 Pretrain (`pretrain_latest.pt`) | 0.1316 | 0.4932 | 68.55% | 0.7000 | 0.8392 |
+| Epoch 60 Best-Div Pretrain (`pretrain_best_div.pt`) | 0.3315 | 0.7284 | 80.20% | 0.7706 | 0.8671 |
+| **Epoch 60 Best-Div Finetuned (`finetune_best_mae.pt`)** | **0.4965** | **0.8206** | **85.42%** | **0.8176** | **0.8951** |
+
+- **Epoch 60 Best-Div Pretrain** immediately eliminates the folded infant tail seen at Epoch 400, forming a smooth unbroken arch across unseen FG-NET (`Div`: `0.1316 → 0.3315`, Mean $\rho$: `0.493 → 0.728`, Forward pairs: `68.6% → 80.2%`).
+- **Epoch 60 Best-Div Gentle Finetuning** straightens the manifold even further (`Div = 0.4965`, **Mean Spearman $\rho = 0.821$**, **85.4% chronologically ordered within-subject pairs**, with `fgnet_062` reaching $\rho = 0.90$).
+
+**Stage-1 Epoch 60 Best-Div Pretrain (`Div = 0.3315`, Mean $\rho = 0.728$):**
+
+![OrdCon FG-NET Cross-Dataset UMAP Ep60 Pretrain](assets/fig5_fgnet_cross_umap_ep60_pretrain.png)
+
+**Stage-2 Epoch 60 Best-Div Gentle Finetuned (`Div = 0.4965`, Mean $\rho = 0.821$):**
+
+![OrdCon FG-NET Cross-Dataset UMAP Ep60 Finetuned](assets/fig5_fgnet_cross_umap_ep60_finetuned.png)
 
 ---
 
